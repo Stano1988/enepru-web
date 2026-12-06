@@ -460,7 +460,16 @@
     "document_item_3": "Skladby konstrukcí – vrstvy stěn, střechy a podlah včetně tloušťky zateplení.",
     "document_item_4": "Údaje o vytápění a ohřevu vody – čím topíte a jak připravujete teplou vodu.",
     "document_item_5": "Údaje o dalším vybavení, pokud ho máte – například o fotovoltaice, klimatizaci nebo řízeném větrání.",
-    "pasport_tarif": "Drobné stavby od 10 000 Kč, rodinné domy od 20 000 Kč. Konečnou cenu potvrdím podle náročnosti."
+    "pasport_tarif": "Drobné stavby od 10 000 Kč, rodinné domy od 20 000 Kč. Konečnou cenu potvrdím podle náročnosti.",
+    "drawing_heading": "Ukázky pasportů",
+    "drawing_help": "Kliknutím otevřete celý výkres. Pro čtení kót zvolte Zvětšit.",
+    "house_1": "Dům 1",
+    "house_2": "Dům 2",
+    "drawing_pudorys": "Půdorys přízemí",
+    "drawing_pohledy": "Pohledy",
+    "drawing_rezy": "Řezy",
+    "reader_previous": "Předchozí list",
+    "reader_next": "Další list"
   },
   "ui": {
     "ui_basement": "Máte sklep? Připočítejte k nadzemním podlažím ještě jedno podlaží. Například přízemí + patro + sklep = 3 podlaží.",

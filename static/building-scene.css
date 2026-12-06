@@ -188,3 +188,16 @@ body { background:#fbfaf4; }
   #kontakty .contact-topic img {height:auto;aspect-ratio:2}
   .sample-pages {grid-template-columns:1fr}
 }
+
+.brand-bar .personal-brand :is(.enepru-subtitle,.person-name,.person-name strong,.person-services) {color:#ffdc76}
+.drawing-gallery {margin:clamp(28px,5vw,68px) 0}
+.drawing-gallery h2 {margin:0;color:#183b32;font-size:clamp(1.6rem,3vw,2.4rem)}
+.drawing-gallery p {margin:.45rem 0 1.4rem}
+.drawing-houses {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,42px)}
+.drawing-houses h3 {margin:0 0 .75rem;padding-top:.7rem;border-top:2px solid #7da58a;color:#214c3a}
+.drawing-row {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1vw,12px)}
+.drawing-tile {display:grid;align-content:start;gap:7px;min-width:0;background:none;border:0;text-align:left;padding:0;color:#214c3a;font:inherit;font-weight:650;cursor:zoom-in}
+.drawing-tile img {width:100%;aspect-ratio:1;object-fit:contain;display:block;background:white;border:1px solid #c6d6c9;border-radius:6px}
+.drawing-tile:hover img,.drawing-tile:focus-visible img {border-color:#326851}
+#sample-viewer.drawing-reader .enlarged img {width:auto;min-width:100%;height:auto;max-width:none}
+@media(max-width:740px){.drawing-houses{grid-template-columns:1fr}.drawing-tile{font-size:.875rem}}

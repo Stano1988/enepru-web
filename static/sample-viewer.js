@@ -1,6 +1,6 @@
 (() => {
   const viewer = document.querySelector('#sample-viewer');
-  const pages = Array.from(document.querySelectorAll('.sample-page'));
+  let pages = [];
   const image = viewer.querySelector('#sample-full');
   const scroll = image.parentElement;
   const zoom = viewer.querySelector('#sample-zoom');
@@ -11,7 +11,7 @@
   function show(index) {
     active = Math.max(0, Math.min(index, pages.length - 1));
     const page = pages[active].querySelector('img');
-    image.src = page.src;
+    image.src = pages[active].dataset.fullSrc || page.src;
     image.alt = page.alt;
     viewer.querySelector('#sample-title').textContent = page.alt;
     viewer.querySelector('#sample-position').textContent = (active + 1) + ' / ' + pages.length;
@@ -21,10 +21,15 @@
     scroll.classList.remove('enlarged');
     scroll.scrollTo(0, 0);
   }
-  pages.forEach((button, index) => button.addEventListener('click', () => {
-    viewer.showModal();
-    show(index);
-  }));
+  document.querySelectorAll('[data-reader-group]').forEach(group => {
+    const buttons = Array.from(group.querySelectorAll('button'));
+    buttons.forEach((button, index) => button.addEventListener('click', () => {
+      pages = buttons;
+      viewer.classList.toggle('drawing-reader', Boolean(button.dataset.fullSrc));
+      viewer.showModal();
+      show(index);
+    }));
+  });
   prev.onclick = () => show(active - 1);
   next.onclick = () => show(active + 1);
   zoom.onclick = () => zoom.setAttribute('aria-pressed', String(scroll.classList.toggle('enlarged')));
