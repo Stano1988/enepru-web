@@ -36,7 +36,7 @@ nav = '''(() => {
   show();
 })();'''
 s=s.replace('<script src="/static/navigation.js"></script>','<script>'+nav+'</script>')
-for name in ('building-scene.js', 'calculator.js'):
+for name in ('building-scene.js', 'sample-viewer.js', 'calculator.js'):
     s = s.replace(f'<script src="/static/{name}"></script>', '<script>' + (app.ROOT / 'static' / name).read_text() + '</script>')
 s=s.replace('<script src="/static/forms.js"></script>','<script>document.querySelectorAll("form").forEach(f=>{f.addEventListener("submit",e=>e.preventDefault());f.querySelector("[data-send]").disabled=true;});document.querySelector(".preview").textContent="Samostatný náhled · formuláře a přílohy se neodesílají";</script>')
 out=Path(sys.argv[1]) if len(sys.argv)>1 else app.ROOT/'nahled.html';out.write_text(s);print(out)
