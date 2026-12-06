@@ -15,7 +15,7 @@
    const fields=Object.fromEntries(new FormData(form));
    const kind=form.id==='quote-form'?'penb':form.id==='passport-form'?'passport':'contact';
    const payload={...fields,kind,requestId:requestId||=crypto.randomUUID()};
-   if(kind==='penb')Object.assign(payload,{building:form.elements.building.value,purpose:document.getElementById('purpose').value,size:document.getElementById('size').value,survey:document.getElementById('survey').checked,region:document.getElementById('region').value,passport:document.getElementById('passport').checked,express:document.getElementById('express').checked,quoted:JSON.parse(form.dataset.quoteSnapshot),pricing:SITE.pricing});
+   if(kind==='penb')Object.assign(payload,{building:form.elements.building.value,purpose:document.getElementById('purpose').value,size:document.getElementById('size').value,survey:document.getElementById('survey').checked,region:document.getElementById('region').value,passport:document.getElementById('passport').checked,express:document.getElementById('express').checked,printDelivery:document.getElementById('print-delivery').checked,printExtra:Number(form.dataset.printExtra),quoted:JSON.parse(form.dataset.quoteSnapshot),pricing:SITE.pricing});
    const body=new FormData();body.append('payload',JSON.stringify(payload));
    for(const input of form.querySelectorAll('[data-upload]'))for(const f of input.files)body.append('attachments',f,f.name);
    form.dataset.sending='true';button.disabled=true;status.textContent=SITE.ui.ui_send_working;

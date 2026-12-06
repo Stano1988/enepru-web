@@ -11,8 +11,8 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get('APP_DATA_DIR', str(ROOT / '.local')))
-HOUSE_AREA_SIZES = ('area-0', 'area-1', 'area-2')
-ROUTES = ['uvod','penb','pasporty','dotazy','kontakty','gdpr','podminky','cookies']
+HOUSE_AREA_SIZES = ('area-0', 'area-1', 'area-2', 'area-3')
+ROUTES = ['uvod','penb','pasporty','cenik','dotazy','kontakty','gdpr','podminky','cookies']
 LOCK = threading.RLock()
 LIMITS = collections.defaultdict(collections.deque)
 SESSIONS = {}
@@ -40,6 +40,16 @@ def initialize():
         extra_ui = {key: value for key, value in defaults['ui'].items() if key not in saved['ui']}
         changed=bool(extra or extra_ui);saved['texts'].update(extra)
         saved['ui'].update(extra_ui)
+        for key in ('seo', 'pricing'):
+            additions = {name: value for name, value in defaults[key].items() if name not in saved[key]}
+            saved[key].update(additions)
+            changed = changed or bool(additions)
+        if saved['ui']['ui_house_area_sizes'] == 'Do 150 m²|Nad 150 do 250 m²|Nad 250 m²':
+            saved['ui']['ui_house_area_sizes'] = defaults['ui']['ui_house_area_sizes']
+            changed = True
+        elif len(saved['ui']['ui_house_area_sizes'].split('|')) == 3:
+            saved['ui']['ui_house_area_sizes'] += '|Individuální posouzení rozsahu'
+            changed = True
         prior_captions={'image_penb_alt': 'Ilustrační průkaz energetické náročnosti budovy s barevnou stupnicí a dokumentace stavby', 'image_penb_caption': 'PENB přehledně zachytí energetickou náročnost budovy. Ilustrační náhled dokumentace.', 'image_survey_alt': 'Pracovní stůl s půdorysem stavby, laserovým dálkoměrem a podklady pro zaměření', 'image_survey_caption': 'Od zaměření ke zjednodušené dokumentaci skutečného stavu. Ilustrační obrázek vytvořený pomocí AI.'}
         for key,old_copy in prior_captions.items():
             if saved['texts'].get(key)==old_copy and defaults['texts'][key]!=old_copy:
@@ -149,7 +159,7 @@ def quote(p, data):
     valid_sizes = ('0', '1', '2', '3', 'custom')
     if building == 'house':
         valid_sizes += HOUSE_AREA_SIZES
-    if building not in ('house','apartment','other') or purpose not in ('new','sale','renovation') or size not in valid_sizes:
+    if building not in ('house','apartment','other') or purpose not in ('new','sale','renovation','public') or size not in valid_sizes:
         raise Invalid('Neplatná kategorie nebo rozsah stavby.')
     for k in ('survey','express','passport'):
         if type(data.get(k)) is not bool:raise Invalid('Neplatná volba '+k)
@@ -157,11 +167,19 @@ def quote(p, data):
     if data.get('region') not in p['regions']:raise Invalid('Vyberte platný kraj.')
     if size in HOUSE_AREA_SIZES:
         size = str(HOUSE_AREA_SIZES.index(size))
-    base=p['other'][purpose] if building=='other' else None if size=='custom' else p[building][purpose][int(size)]
+    base=None if purpose=='public' else p['other'][purpose] if building=='other' else None if size=='custom' else p[building][purpose][int(size)]
     travel=p['regions'][data['region']] if data['survey'] else 0
     fee=p['expressFee'] if data['express'] else 0
+    printed = data.get('printDelivery', False)
+    extra = data.get('printExtra', 0)
+    if type(printed) is not bool or type(extra) is not int or not 0 <= extra <= 99 or (extra and not printed):
+        raise Invalid('Neplatný počet tištěných výtisků.')
+    print_fee = p.get('printDeliveryFee', 300) + extra * p.get('printExtraFee', 100) if printed else 0
     request=base is None or travel is None
-    return dict(base=base,travel=travel,expressFee=fee,total=None if request else base+travel+fee,onRequest=request,passport=data['passport'],express=data['express'])
+    result = dict(base=base,travel=travel,expressFee=fee,total=None if request else base+travel+fee+print_fee,onRequest=request,passport=data['passport'],express=data['express'])
+    if printed:
+        result.update(printFee=print_fee, printCopies=2 + extra)
+    return result
 
 def validate_content(data, original):
     if set(data)!=set(original):raise Invalid('Neplatná struktura obsahu.')
@@ -249,18 +267,20 @@ def render_legal(text):
 
 def render(route,site,rev):
     source=ROOT.joinpath('templates/site.html').read_text()
-    sample_price = site['pricing']['house']['sale'][0]
-    first_area, second_area, third_area = site['ui']['ui_house_area_sizes'].split('|')
+    def starting_price(group):
+        prices = site['pricing'][group].values()
+        amounts = [price for band in prices for price in (band if isinstance(band, list) else [band]) if price is not None]
+        return ('od ' + f'{min(amounts):,}'.replace(',', '\u00a0') + ' Kč') if amounts else 'Na dotaz'
+
     texts = {
         **site['texts'],
-        'home_example_price': f'{sample_price:,}'.replace(',', '\u00a0') + ' Kč',
-        'home_area_first': first_area,
-        'home_area_second': second_area,
-        'home_area_third': third_area,
+        **{f'home_price_{group}': starting_price(group) for group in ('house', 'apartment', 'other')},
+        'print_delivery_label': site['texts']['print_delivery_label'].replace('{price}', str(site['pricing']['printDeliveryFee'])),
+        'print_extra_label': site['texts']['print_extra_label'].replace('{price}', str(site['pricing']['printExtraFee'])),
     }
     source = re.sub(r'\{\{(\w+)\}\}', lambda m: html.escape(texts.get(m[1], ''), quote=True), source)
     if route not in ROUTES:route='uvod'
-    source=re.sub(r'<section class="page wrap" id="(uvod|penb|pasporty|dotazy|kontakty)"([^>]*)>',lambda m:'<section class="page wrap" id="'+m[1]+'"'+re.sub(r'\s+hidden','',m[2])+(' hidden' if route!=m[1] else '')+'>',source)
+    source=re.sub(r'<section class="page wrap" id="(uvod|penb|pasporty|cenik|dotazy|kontakty)"([^>]*)>',lambda m:'<section class="page wrap" id="'+m[1]+'"'+re.sub(r'\s+hidden','',m[2])+(' hidden' if route!=m[1] else '')+'>',source)
     legal=''
     for k,text in site['legal'].items():
         legal+=f'<section class="page wrap" id="{k}"'+(' hidden' if route!=k else '')+'><div class="page-heading"><h1>'+html.escape(site['seo'][k]['title'].split(' | ')[0])+'</h1></div><article class="legal-copy">'+render_legal(text)+'</article></section>'
@@ -279,7 +299,7 @@ def render(route,site,rev):
     domain=os.environ.get('PUBLIC_ORIGIN','').rstrip('/')
     if domain:
         source=source.replace('</head>','<link rel="canonical" href="'+html.escape(domain+('/' if route=='uvod' else '/'+route),quote=True)+'"></head>')
-    source=source.replace('</body>','<script src="/site-data.js"></script><script src="/static/navigation.js"></script><script src="/static/hero-motion.js"></script><script src="/static/calculator.js"></script><script src="/static/forms.js"></script></body>')
+    source=source.replace('</body>','<script src="/site-data.js"></script><script src="/static/navigation.js"></script><script src="/static/building-scene.js"></script><script src="/static/calculator.js"></script><script src="/static/forms.js"></script></body>')
     return source
 
 class Handler(BaseHTTPRequestHandler):

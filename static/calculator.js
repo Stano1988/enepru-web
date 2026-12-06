@@ -1,12 +1,15 @@
 (async()=>{
-function quote(pricing, {building, purpose, size, survey, region, passport, express = false}) {
+function quote(pricing, {building, purpose, size, survey, region, passport, express = false, printDelivery = false, printExtra = 0}) {
   const rateIndex = size.startsWith('area-') ? Number(size.slice(5)) : Number(size);
   const base = building === 'other' ? pricing.other?.[purpose] ?? null : size === 'custom' ? null : pricing[building]?.[purpose]?.[rateIndex] ?? null;
   const needsSurvey = purpose === 'sale' && survey;
   const travel = needsSurvey ? pricing.regions[region] : 0;
   const onRequest = base === null || (needsSurvey && travel == null);
   const expressFee = express ? pricing.expressFee : 0;
-  return {base, travel: travel ?? null, expressFee, total: onRequest ? null : base + travel + expressFee, onRequest, passport: Boolean(passport), express: Boolean(express)};
+  const printFee = printDelivery ? pricing.printDeliveryFee + printExtra * pricing.printExtraFee : 0;
+  const result = {base, travel: travel ?? null, expressFee, total: onRequest ? null : base + travel + expressFee + printFee, onRequest, passport: Boolean(passport), express: Boolean(express)};
+  if (printDelivery) Object.assign(result, {printFee, printCopies: 2 + printExtra});
+  return result;
 }
 
 const $ = id => document.getElementById(id);
@@ -111,6 +114,8 @@ try {
       : money(result.travel);
     $('quote-summary-express-row').hidden = !result.express;
     $('quote-summary-express').textContent = money(result.expressFee);
+    $('quote-summary-print-row').hidden = result.printCopies === undefined;
+    $('quote-summary-print').textContent = result.printCopies ? result.printCopies + ' výtisky · ' + money(result.printFee) : '';
     $('quote-summary-passport-row').hidden = !result.passport;
     const total = formatPrice(result.total);
     showPrice($('quote-summary-total'), total);
@@ -146,7 +151,12 @@ try {
     $('express-fee').textContent = '+' + money(pricing.expressFee);
     const survey = $('survey').checked;
     const region = $('region').value;
-    const result = quote(pricing, {building, purpose: $('purpose').value, size: $('size').value, survey, region, passport: $('passport').checked, express});
+    const printDelivery = $('print-delivery').checked;
+    $('print-extra-label').hidden = !printDelivery;
+    $('print-extra').disabled = !printDelivery;
+    const printExtra = printDelivery ? Math.max(0, Math.min(99, Math.trunc(Number($('print-extra').value) || 0))) : 0;
+    form.dataset.printExtra = String(printExtra);
+    const result = quote(pricing, {printDelivery, printExtra, building, purpose: $('purpose').value, size: $('size').value, survey, region, passport: $('passport').checked, express});
     updateOverview(result, building, survey, region);
     form.dataset.quoteSnapshot = JSON.stringify(result);
     $('price-label').textContent = result.onRequest ? t('ui_price_request','Cena vyžaduje potvrzení') : $('survey').checked ? t('ui_price_survey','PENB včetně zaměření') : t('ui_price_penb','Cena PENB');
@@ -155,37 +165,21 @@ try {
     if (building === 'other' && result.base === null) parts.unshift(t('ui_other','U jiné stavby cenu stanovíme podle typu, velikosti a dostupných podkladů.'));
     if ($('survey').checked && result.base !== null) parts.unshift(t('ui_quote_breakdown','PENB {base} + zaměření {travel}.',{base:money(result.base),travel:result.travel === null ? t('ui_price_from','od {price} (na dotaz)',{price:money(pricing.travelOnRequestFrom)}) : money(result.travel)}));
     if (express) parts.push(t('ui_express_breakdown','Expresní PENB do 5 pracovních dnů: +{price}.',{price:money(result.expressFee)}));
+    if (result.printCopies) parts.push('Tištěné výtisky (' + result.printCopies + ' ks): +' + money(result.printFee) + '.');
     if (result.passport) parts.push(t('ui_passport_price','Pasport: individuální nabídka, není zahrnut v součtu.'));
     $('price-detail').textContent = parts.join(' ');
   }
-  const homeSize = $('home-size');
-  const homeBuilding = $('home-building');
-  function updateExamplePrice() {
-    const example = quote(pricing, {building: homeBuilding.value, purpose: 'sale', size: homeSize.value, survey: false});
-    const price = formatPrice(example.total);
-    showPrice($('home-example-price'), price);
-    showPrice($('home-offer-price'), price);
-    $('home-offer-property').textContent = homeBuilding.selectedOptions[0].textContent + ' · ' + homeSize.selectedOptions[0].textContent;
+  const directBuilding = {'#typ-rodinny': 'house', '#typ-bytovy': 'apartment', '#typ-jiny': 'other'};
+  function applyBuildingLink() {
+    const building = directBuilding[location.hash];
+    if (building && form.elements.building.value !== building) {
+      form.elements.building.value = building;
+      update();
+    }
   }
-  function updateHomeSizes() {
-    populateSizes(homeSize, homeBuilding.value === 'house');
-    updateExamplePrice();
-  }
-  homeSize.addEventListener('change', updateExamplePrice);
-  homeBuilding.addEventListener('change', updateHomeSizes);
-  window.addEventListener('pageshow', updateHomeSizes);
-  updateHomeSizes();
-  homeSize.closest('label').hidden = false;
-  homeBuilding.closest('label').hidden = false;
-
-  document.querySelector('.home-price').addEventListener('click', event => {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    form.elements.building.value = homeBuilding.value;
-    $('purpose').value = 'sale';
-    $('survey').checked = false;
-    form.elements.processing.value = 'standard';
-    update(homeSize.value);
-  });
+  document.addEventListener('site:routechange', applyBuildingLink);
+  applyBuildingLink();
+  $('print-extra').addEventListener('input', () => update());
 
   form.addEventListener('change', () => update());
   $('passport-link').addEventListener('click', () => {$('passport').checked = true; update();});
@@ -196,7 +190,6 @@ try {
       const fee = pricing.regions[control.dataset.region];
       control.dataset.band = fee === null ? 'request' : String(fee);
     });
-    updateExamplePrice();
     update();
   });
   update();

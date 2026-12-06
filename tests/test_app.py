@@ -78,7 +78,7 @@ class HTTP(unittest.TestCase):
  def submit(self,payload,files=None,headers=None):
   body,h=self.multipart(payload,files);h.update(headers or {});return self.request('/api/enquiries','POST',body,h)
  def test_routes_and_private_files(self):
-  for path in ('/','/penb','/pasporty','/dotazy','/kontakty','/gdpr','/podminky','/cookies'):
+  for path in ('/','/penb','/pasporty','/cenik','/dotazy','/kontakty','/gdpr','/podminky','/cookies'):
    status,h,b=self.request(path);self.assertEqual(status,200,path);self.assertIn(b'<title>',b);self.assertIn('Content-Security-Policy',h)
   for path in ('/.local/site.sqlite3','/app.py','/static/../app.py','/.env','/api/admin/stats','/api/admin/export'):
    self.assertIn(self.request(path)[0],(401,404))
@@ -131,9 +131,9 @@ class HTTP(unittest.TestCase):
    self.assertEqual(self.submit(p)[0],200)
    mail=smtp.return_value.send_message.call_args.args[0]
    self.assertTrue(mail['X-CRM-Mail-Signature'])
-   self.assertIn('Rozsah: Nad 250 m²', mail.get_body(preferencelist=('plain',)).get_content())
+   self.assertIn('Rozsah: Nad 150 do 200 m²', mail.get_body(preferencelist=('plain',)).get_content())
    inquiry = next(a for a in mail.iter_attachments() if a.get_filename() == app.crm_bridge.FILENAME)
-   self.assertIn('Rozsah: Nad 250 m²', json.loads(inquiry.get_payload(decode=True))['description'])
+   self.assertIn('Rozsah: Nad 150 do 200 m²', json.loads(inquiry.get_payload(decode=True))['description'])
    with app.db() as c:self.assertFalse(c.execute('SELECT 1 FROM crm_pending WHERE id=?',(p['requestId'],)).fetchone())
  def login(self):
   salt='ab'*16

@@ -13,13 +13,13 @@ with tempfile.TemporaryDirectory() as temp:
  with sync_playwright() as p:
   browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
   page=browser.new_page(viewport={'width':1440,'height':1000});page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto(origin+'/penb');expect(page.locator('#price')).to_contain_text('900')
+  page.goto(origin+'/cenik');expect(page.locator('#price')).to_contain_text('900')
   pricing=app.content()[1]['pricing'];count=0
   for building in ('house','apartment'):
    page.locator(f'input[name=building][value={building}]').check()
    for purpose in ('new','sale','renovation'):
     page.locator('#purpose').select_option(purpose)
-    rates = pricing[building][purpose][:3] if building == 'house' else pricing[building][purpose]
+    rates = pricing[building][purpose]
     for i,expected in enumerate(rates):
      page.locator('#size').select_option(f'area-{i}' if building == 'house' else str(i));actual=int(''.join(x for x in page.locator('#price').inner_text() if x.isdigit()));assert actual==expected,(building,purpose,i,actual);count+=1
   page.locator('input[name=building][value=house]').check();page.locator('#purpose').select_option('sale');page.locator('#size').select_option('area-0');page.locator('#survey').check()
@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as temp:
   assert page.locator('#quote-form [data-send]').is_disabled()
   for width in (360,390,768,1440):
    page.set_viewport_size({'width':width,'height':900})
-   for path in ('/','/penb','/pasporty','/dotazy','/kontakty','/gdpr','/podminky','/cookies'):
+   for path in ('/','/penb','/pasporty','/cenik','/dotazy','/kontakty','/gdpr','/podminky','/cookies'):
     page.goto(origin+path);assert page.locator('main > .page:not([hidden])').count()==1
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,path)
    page.goto(origin+'/');page.get_by_role('link',name='PENB',exact=True).click();assert page.url.endswith('/penb');page.go_back();assert page.locator('#uvod').is_visible();page.go_forward();assert page.locator('#penb').is_visible()

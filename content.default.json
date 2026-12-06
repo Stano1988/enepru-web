@@ -5,7 +5,7 @@
     "text_0003": "Pracovní náhled · odesílání vyžaduje bezpečné připojení a nastavený e-mail",
     "text_0004": "Ing. Stanislav",
     "text_0005": "Lahodný",
-    "text_0006": "Energetický specialista · číslo oprávnění 2321",
+    "text_0006": "Energetický specialista MPO · oprávnění č. 2321",
     "text_0007": "Průkazy energetické náročnosti budov",
     "text_0008": "a pasporty staveb",
     "text_0009": "Úvod",
@@ -14,7 +14,7 @@
     "text_0012": "Časté dotazy",
     "text_0013": "Kontakty",
     "text_0014": "ENERGETICKÝ SPECIALISTA · OPRÁVNĚNÍ Č. 2321",
-    "text_0015": "Energetický štítek s jasnou cenou",
+    "text_0015": "Energetický štítek PENB a pasport stavby",
     "text_0016": "O starost méně.",
     "text_0017": "Hledáte energetický štítek levně? Spočítejte si cenu podle typu a plochy domu. Průkaz zpracuji pro prodej, pronájem i stavební řízení.",
     "text_0018": "Upřesnit cenu a poptat PENB",
@@ -44,7 +44,7 @@
     "text_0042": "Nabídku připravíme podle vaší nemovitosti.",
     "text_0043": "PRŮKAZ ENERGETICKÉ NÁROČNOSTI BUDOV",
     "text_0044": "Průkaz energetické náročnosti budovy",
-    "text_0045": "Vyberte typ stavby a účel průkazu. Chybějící dokumentaci při prodeji či pronájmu vyřešíme zaměřením.",
+    "text_0045": "Průkaz pro prodej a pronájem, novostavby, rekonstrukce a vybrané veřejné budovy.",
     "text_0046": "CO JE PENB?",
     "text_0047": "Energetický štítek",
     "text_0048": "vašeho domu.",
@@ -209,12 +209,12 @@
     "text_0207": "Odesláním nezávazné poptávky nevzniká objednávka ani povinnost platby.",
     "text_0208": "Odeslat nezávaznou poptávku",
     "text_0209": "ODPOVĚDI PŘED PRVNÍM KROKEM",
-    "text_0210": "Co potřebujete vědět.",
+    "text_0210": "Časté dotazy k PENB a pasportům",
     "text_0211": "Povinnost PENB, potřebné podklady, platba i termíny. Přehledně a bez složitého hledání.",
     "text_0212": "Co je PENB?",
-    "text_0213": "Průkaz energetické náročnosti budovy, běžně energetický štítek, hodnotí budovu při standardizovaném užívání. Není vyúčtováním skutečné spotřeby.",
+    "text_0213": "Průkaz hodnotí energetickou náročnost budovy při standardizovaném užívání.",
     "text_0214": "Jaké podklady potřebuji?",
-    "text_0215": "Situační plán, technickou zprávu, řezy, půdorysy všech podlaží, pohledy a popis vytápění, ohřevu TUV a dalších technologií.",
+    "text_0215": "Připravte situační plán, technickou zprávu, půdorysy, pohledy, řezy, skladby konstrukcí a informace o vytápění, ohřevu vody a dalších technologiích.",
     "text_0216": "Jakou plochu mám zadat pro rodinný dům?",
     "text_0217": "V kalkulaci vyberte pásmo podle celkové podlahové plochy domu. Pokud plochu neznáte, napište mi a pomohu vám ji určit z podkladů.",
     "text_0218": "Je možné expresní zpracování?",
@@ -354,7 +354,7 @@
     "cta_invitation": "Vyzkoušejte kalkulačku PENB",
     "cta_note": "V kalkulačce přidáte zaměření nebo expres. Poptávka je nezávazná.",
     "calc_missing_heading": "PENB bez dokumentace? Spočítejte si cenu zaměření",
-    "calc_missing_copy": "Nemáte plány k domu, který prodáváte nebo pronajímáte? V kalkulačce vyberte zaměření a kraj. Hned uvidíte cenu PENB a příplatek za zaměření, bez zadávání telefonu či e-mailu. U krajů označených „na dotaz“ vám připravím individuální nabídku.",
+    "calc_missing_copy": "Chybějící podklady pro PENB k prodeji nebo pronájmu doplním zaměřením stavby. Pro novostavbu nebo rekonstrukci potřebuji projektovou dokumentaci.",
     "calc_step_building": "1. Vyberte stavbu",
     "calc_step_scope": "2. Doplňte rozsah a podklady",
     "calc_step_price": "3. Prohlédněte si cenu",
@@ -390,7 +390,7 @@
     "home_quote_purpose": "Cena při prodeji nebo pronájmu",
     "home_size_label": "Podlahová plocha",
     "home_replay_motion": "Přehrát animaci znovu",
-    "home_hero_action": "Spočítat cenu PENB",
+    "home_hero_action": "Zjistit cenu PENB",
     "home_hero_note": "Cenu zjistíte bez zadání kontaktu.",
     "home_hero_image_alt": "Detail světlé fasády rodinného domu se šikmou střechou",
     "home_photo_caption": "Ilustrační fotografie",
@@ -424,7 +424,19 @@
     "quote_summary_express": "Expresní příplatek",
     "quote_summary_separate": "Nacením zvlášť",
     "quote_summary_action": "Poptat PENB",
-    "home_offer_note": "Standard při prodeji či pronájmu, s podklady a bez zaměření."
+    "home_offer_note": "Standard při prodeji či pronájmu, s podklady a bez zaměření.",
+    "nav_pricing": "Ceník",
+    "pricing_heading": "Ceník a kalkulačka PENB",
+    "pricing_intro": "Vyberte typ stavby, účel a rozsah. Cenu uvidíte bez zadávání kontaktu.",
+    "purpose_public": "Povinnost pro budovu užívanou orgánem veřejné moci",
+    "print_heading": "Tištěné výtisky PENB",
+    "print_delivery_label": "Zaslat dva výtisky poštou (+{price} Kč)",
+    "print_extra_label": "Další výtisky (+{price} Kč za kus)",
+    "scene_caption": "Ukázkové energetické třídy budov",
+    "scene_house_price_link": "Cena rodinného domu",
+    "scene_apartment_price_link": "Cena bytového domu",
+    "scene_other_price_link": "Poptat jinou stavbu",
+    "penb_public_note": "V zákonem stanovených případech u budov užívaných orgány veřejné moci."
   },
   "ui": {
     "ui_basement": "Máte sklep? Připočítejte k nadzemním podlažím ještě jedno podlaží. Například přízemí + patro + sklep = 3 podlaží.",
@@ -458,7 +470,7 @@
     "ui_live_form_note": "Zpráva, poznámky a přílohy budou doručeny na e-mail energetického specialisty.",
     "ui_send_sent": "Odesláno",
     "ui_express_breakdown": "Expresní PENB do 5 pracovních dnů: +{price}.",
-    "ui_house_area_sizes": "Do 150 m²|Nad 150 do 250 m²|Nad 250 m²",
+    "ui_house_area_sizes": "Do 100 m²|Nad 100 do 150 m²|Nad 150 do 200 m²|Nad 200 m²",
     "ui_house_area_note": "Vyberte pásmo podle celkové podlahové plochy rodinného domu."
   },
   "pricing": {
@@ -524,7 +536,9 @@
       "Zlínský": null
     },
     "travelOnRequestFrom": 7000,
-    "expressFee": 3000
+    "expressFee": 3000,
+    "printDeliveryFee": 300,
+    "printExtraFee": 100
   },
   "seo": {
     "uvod": {
@@ -558,6 +572,10 @@
     "cookies": {
       "title": "Informace o cookies | Ing. Stanislav Lahodný",
       "description": "Nezbytné cookies a souhrnné statistiky."
+    },
+    "cenik": {
+      "title": "Cena PENB a online kalkulačka | ENEPRU",
+      "description": "Zjistěte cenu průkazu energetické náročnosti budovy bez zadání kontaktu. Ceník PENB, výjezd se zaměřením a tištěné výtisky."
     }
   },
   "legal": {
