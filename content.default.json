@@ -77,13 +77,13 @@
     "text_0075": "Prodej / pronájem",
     "text_0076": "Novostavba",
     "text_0077": "Rekonstrukce",
-    "text_0078": "Počet podlaží včetně sklepa",
+    "text_0078": "Energeticky vztažná plocha (EVP)",
     "text_0079": "1 podlaží",
     "text_0080": "2 podlaží",
     "text_0081": "3 podlaží",
     "text_0082": "4 podlaží",
     "text_0083": "5 a více — na dotaz",
-    "text_0084": "Máte sklep? Připočítejte k nadzemním podlažím ještě jedno podlaží. Například přízemí + patro + sklep = 3 podlaží.",
+    "text_0084": "Sečtěte plochy všech podlaží s upravovaným vnitřním prostředím. Rozměry se měří zvenku včetně obvodových stěn.",
     "text_0085": "Nemám podklady — potřebuji zaměření",
     "text_0086": "Přijedeme a připravíme podklady pro PENB.",
     "text_0087": "Pro novostavbu a rekonstrukci je potřeba kompletní projektová dokumentace.",
@@ -120,7 +120,7 @@
     "text_0118": "Středočeský",
     "text_0119": "Praha",
     "text_0120": "Kraj můžete vybrat také v seznamu výše. Mapa i seznam zobrazují stejný příplatek.",
-    "text_0121": "Příplatek za výjezd se zaměřením se přičítá k ceně PENB. U krajů na dotaz cenu potvrdíme individuálně, od 7 000 Kč.",
+    "text_0121": "Zaměření se přičítá k ceně PENB. Pro Žďársko vyberte samostatnou oblast. U krajů označených „na dotaz“ cenu výjezdu potvrdím předem.",
     "text_0122": "Mám zájem také o pasport stavby",
     "text_0123": "Cena individuálně podle rozsahu. Není zahrnuta v ceně PENB.",
     "text_0124": "Jak rychle potřebujete PENB?",
@@ -216,7 +216,7 @@
     "text_0214": "Jaké podklady potřebuji?",
     "text_0215": "Připravte situační plán, technickou zprávu, půdorysy, pohledy, řezy, skladby konstrukcí a informace o vytápění, ohřevu vody a dalších technologiích.",
     "text_0216": "Jakou plochu mám zadat pro rodinný dům?",
-    "text_0217": "Celková energeticky vztažná plocha je součet ploch částí budovy s upravovaným vnitřním prostředím, měřených po vnějším líci obálky. Pro aktuální orientační kalkulaci zvolte pásmo podle označení u vstupu.",
+    "text_0217": "Sečtěte plochy všech podlaží s upravovaným vnitřním prostředím. Rozměry se měří zvenku včetně obvodových stěn.",
     "text_0218": "Je možné expresní zpracování?",
     "text_0219": "Ano. PENB do 5 pracovních dnů od potvrzení zakázky a kompletních podkladů za příplatek 3 000 Kč. Termín pasportu tím není zkrácen.",
     "text_0220": "Co je pasport stavby?",
@@ -388,7 +388,7 @@
     "penb_after_enquiry": "Po odeslání poptávky zkontroluji podklady a ozvu se s potvrzením ceny a termínu.",
     "home_quote_heading": "Kolik bude stát PENB?",
     "home_quote_purpose": "Cena při prodeji nebo pronájmu",
-    "home_size_label": "Podlahová plocha",
+    "home_size_label": "Energeticky vztažná plocha",
     "home_replay_motion": "Přehrát animaci znovu",
     "home_hero_action": "Zjistit cenu PENB",
     "home_hero_note": "Cenu zjistíte bez zadání kontaktu.",
@@ -459,21 +459,22 @@
     "document_item_2": "Půdorysy všech podlaží, pohledy na dům a řezy budovou.",
     "document_item_3": "Skladby konstrukcí – vrstvy stěn, střechy a podlah včetně tloušťky zateplení.",
     "document_item_4": "Údaje o vytápění a ohřevu vody – čím topíte a jak připravujete teplou vodu.",
-    "document_item_5": "Údaje o dalším vybavení, pokud ho máte – například o fotovoltaice, klimatizaci nebo řízeném větrání."
+    "document_item_5": "Údaje o dalším vybavení, pokud ho máte – například o fotovoltaice, klimatizaci nebo řízeném větrání.",
+    "pasport_tarif": "Drobné stavby od 10 000 Kč, rodinné domy od 20 000 Kč. Konečnou cenu potvrdím podle náročnosti."
   },
   "ui": {
     "ui_basement": "Máte sklep? Připočítejte k nadzemním podlažím ještě jedno podlaží. Například přízemí + patro + sklep = 3 podlaží.",
     "ui_size_house": "Počet podlaží včetně sklepa",
-    "ui_size_apartment": "Podlahová plocha",
-    "ui_area_note": "Vyberte podlahovou plochu celé budovy.",
+    "ui_size_apartment": "Energeticky vztažná plocha (EVP)",
+    "ui_area_note": "Sečtěte plochy všech podlaží s upravovaným vnitřním prostředím. Rozměry se měří zvenku včetně obvodových stěn.",
     "ui_house_sizes": "1 podlaží|2 podlaží|3 podlaží|4 podlaží|5 a více — na dotaz",
-    "ui_apartment_sizes": "Do 500 m²|Nad 500 do 1 000 m²|Nad 1 000 do 2 000 m²|Nad 2 000 do 3 000 m²|Nad 3 000 m² — na dotaz",
+    "ui_apartment_sizes": "Do 250 m²|Nad 250 do 500 m²|Nad 500 do 1 000 m²|Nad 1 000 do 2 000 m²|Nad 2 000 m² — na dotaz",
     "ui_price_request": "Cena vyžaduje potvrzení",
     "ui_price_survey": "PENB včetně zaměření",
     "ui_price_penb": "Cena PENB",
     "ui_on_request": "Na dotaz",
     "ui_tax": "Nejsme plátci DPH.",
-    "ui_other": "U jiné stavby cenu stanovíme podle typu, velikosti a dostupných podkladů.",
+    "ui_other": "Nad 2 000 m² cenu stanovím individuálně.",
     "ui_passport_price": "Pasport: individuální nabídka, není zahrnut v součtu.",
     "ui_travel": "výjezd se zaměřením",
     "ui_quote_breakdown": "PENB {base} + zaměření {travel}.",
@@ -493,54 +494,83 @@
     "ui_live_form_note": "Zpráva, poznámky a přílohy budou doručeny na e-mail energetického specialisty.",
     "ui_send_sent": "Odesláno",
     "ui_express_breakdown": "Expresní PENB do 5 pracovních dnů: +{price}.",
-    "ui_house_area_sizes": "Do 100 m²|Nad 100 do 150 m²|Nad 150 do 200 m²|Nad 200 m²",
-    "ui_house_area_note": "Vyberte pásmo podle celkové podlahové plochy rodinného domu."
+    "ui_house_area_sizes": "Do 125 m²|Nad 125 do 250 m²|Nad 250 m²",
+    "ui_house_area_note": "Sečtěte plochy všech podlaží s upravovaným vnitřním prostředím. Rozměry se měří zvenku včetně obvodových stěn."
   },
   "pricing": {
     "house": {
-      "new": [
-        4600,
-        5900,
-        6900,
-        7900
-      ],
       "sale": [
-        4900,
+        5490,
+        6490,
+        7490
+      ],
+      "new": [
+        5490,
+        6490,
+        7490
+      ],
+      "renovation": [
         6490,
         7490,
         8490
       ],
-      "renovation": [
-        5900,
-        6900,
-        7900,
-        8900
+      "public": [
+        5490,
+        6490,
+        7490
       ]
     },
     "apartment": {
-      "new": [
-        11800,
-        13800,
-        16800,
-        19800
-      ],
       "sale": [
-        7800,
-        9800,
-        11800,
-        13800
+        6490,
+        7490,
+        8490,
+        9490
+      ],
+      "new": [
+        9990,
+        10990,
+        11990,
+        13990
       ],
       "renovation": [
-        13900,
-        15900,
-        18900,
-        22900
+        11490,
+        12990,
+        13490,
+        15490
+      ],
+      "public": [
+        9990,
+        10990,
+        11990,
+        13990
       ]
     },
     "other": {
-      "new": null,
-      "sale": null,
-      "renovation": null
+      "sale": [
+        6490,
+        7490,
+        8490,
+        10490
+      ],
+      "new": [
+        6490,
+        7490,
+        8490,
+        10490
+      ],
+      "renovation": [
+        7490,
+        8490,
+        9490,
+        11490
+      ],
+      "public": [
+        6490,
+        7490,
+        8490,
+        10490
+      ]
     },
     "regions": {
       "Vysočina": 4000,
@@ -556,9 +586,9 @@
       "Karlovarský": null,
       "Ústecký": null,
       "Moravskoslezský": null,
-      "Zlínský": null
+      "Zlínský": null,
+      "Žďársko": 3000
     },
-    "travelOnRequestFrom": 7000,
     "expressFee": 3000,
     "printDeliveryFee": 300,
     "printExtraFee": 100

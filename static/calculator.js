@@ -1,7 +1,7 @@
 (async()=>{
 function quote(pricing, {building, purpose, size, survey, region, passport, express = false, printDelivery = false, printExtra = 0}) {
   const rateIndex = size.startsWith('area-') ? Number(size.slice(5)) : Number(size);
-  const base = building === 'other' ? pricing.other?.[purpose] ?? null : size === 'custom' ? null : pricing[building]?.[purpose]?.[rateIndex] ?? null;
+  const base = size === 'custom' ? null : pricing[building]?.[purpose]?.[rateIndex] ?? null;
   const needsSurvey = purpose === 'sale' && survey;
   const travel = needsSurvey ? pricing.regions[region] : 0;
   const onRequest = base === null || (needsSurvey && travel == null);
@@ -31,12 +31,12 @@ try {
   for (const [name, price] of Object.entries(pricing.regions)) {
     const option = document.createElement('option');
     option.value = name;
-    option.textContent = name + ' · ' + (price === null ? t('ui_region_request','na dotaz, od {price}',{price:money(pricing.travelOnRequestFrom)}) : '+' + money(price));
+    option.textContent = name + ' · ' + (price === null ? t('ui_on_request','Na dotaz') : '+' + money(price));
     $('region').append(option);
   }
   function regionPrice(name) {
     const price = pricing.regions[name];
-    return price === null ? t('ui_region_request','na dotaz, od {price}',{price:money(pricing.travelOnRequestFrom)}) : '+' + money(price);
+    return price === null ? t('ui_on_request','Na dotaz') : '+' + money(price);
   }
   const regionControls = [...document.querySelectorAll('[data-region]')];
   regionControls.forEach(control => {
@@ -103,14 +103,14 @@ try {
     const processingOption = form.querySelector('input[name="processing"]:checked');
     $('quote-summary-building').textContent = buildingOption.nextElementSibling.textContent.trim();
     $('quote-summary-purpose').textContent = $('purpose').selectedOptions[0].textContent;
-    $('quote-summary-area-row').hidden = building === 'other';
+    $('quote-summary-area-row').hidden = false;
     $('quote-summary-area').textContent = $('size').selectedOptions[0]?.textContent || '';
     $('quote-summary-processing').textContent = processingOption.nextElementSibling.querySelector('strong').textContent;
     $('quote-summary-base').textContent = formatPrice(result.base);
     $('quote-summary-survey-row').hidden = !survey;
     $('quote-summary-survey-label').textContent = t('ui_travel', 'Výjezd se zaměřením') + ' · ' + region;
     $('quote-summary-survey').textContent = result.travel === null
-      ? t('ui_price_from', 'od {price} (na dotaz)', {price: money(pricing.travelOnRequestFrom)})
+      ? t('ui_on_request','Na dotaz')
       : money(result.travel);
     $('quote-summary-express-row').hidden = !result.express;
     $('quote-summary-express').textContent = money(result.expressFee);
@@ -139,8 +139,8 @@ try {
     }
     if (selectedSize) $('size').value = selectedSize;
     const sale = $('purpose').value === 'sale';
-    $('size-label').hidden = building === 'other';
-    $('size-note').hidden = building === 'other';
+    $('size-label').hidden = false;
+    $('size-note').hidden = false;
     $('survey-option').hidden = !sale;
     $('documentation-note').hidden = sale;
     if (!sale) $('survey').checked = false;
@@ -163,7 +163,7 @@ try {
     $('price').textContent = formatPrice(result.total);
     const parts = [t('ui_tax','Nejsme plátci DPH.')];
     if (building === 'other' && result.base === null) parts.unshift(t('ui_other','U jiné stavby cenu stanovíme podle typu, velikosti a dostupných podkladů.'));
-    if ($('survey').checked && result.base !== null) parts.unshift(t('ui_quote_breakdown','PENB {base} + zaměření {travel}.',{base:money(result.base),travel:result.travel === null ? t('ui_price_from','od {price} (na dotaz)',{price:money(pricing.travelOnRequestFrom)}) : money(result.travel)}));
+    if ($('survey').checked && result.base !== null) parts.unshift(t('ui_quote_breakdown','PENB {base} + zaměření {travel}.',{base:money(result.base),travel:result.travel === null ? t('ui_on_request','Na dotaz') : money(result.travel)}));
     if (express) parts.push(t('ui_express_breakdown','Expresní PENB do 5 pracovních dnů: +{price}.',{price:money(result.expressFee)}));
     if (result.printCopies) parts.push('Tištěné výtisky (' + result.printCopies + ' ks): +' + money(result.printFee) + '.');
     if (result.passport) parts.push(t('ui_passport_price','Pasport: individuální nabídka, není zahrnut v součtu.'));

@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get('APP_DATA_DIR', str(ROOT / '.local')))
-HOUSE_AREA_SIZES = ('area-0', 'area-1', 'area-2', 'area-3')
+HOUSE_AREA_SIZES = ('area-0', 'area-1', 'area-2')
 ROUTES = ['uvod','penb','pasporty','cenik','dotazy','kontakty','gdpr','podminky','cookies']
 LOCK = threading.RLock()
 LIMITS = collections.defaultdict(collections.deque)
@@ -44,11 +44,15 @@ def initialize():
             additions = {name: value for name, value in defaults[key].items() if name not in saved[key]}
             saved[key].update(additions)
             changed = changed or bool(additions)
-        if saved['ui']['ui_house_area_sizes'] == 'Do 150 m²|Nad 150 do 250 m²|Nad 250 m²':
-            saved['ui']['ui_house_area_sizes'] = defaults['ui']['ui_house_area_sizes']
-            changed = True
-        elif len(saved['ui']['ui_house_area_sizes'].split('|')) == 3:
-            saved['ui']['ui_house_area_sizes'] += '|Individuální posouzení rozsahu'
+        # Install the organizer's December tariff once, retaining unrelated owner content.
+        if 'public' not in saved['pricing']['house']:
+            for key in ('house', 'apartment', 'other', 'regions', 'expressFee'):
+                saved['pricing'][key] = defaults['pricing'][key]
+            saved['pricing'].pop('travelOnRequestFrom', None)
+            for key in ('ui_house_area_sizes','ui_apartment_sizes','ui_area_note','ui_house_area_note','ui_size_apartment','ui_other'):
+                saved['ui'][key] = defaults['ui'][key]
+            for key in ('text_0078','text_0084','home_size_label','text_0121','text_0217'):
+                saved['texts'][key] = defaults['texts'][key]
             changed = True
         prior_captions={'image_penb_alt': 'Ilustrační průkaz energetické náročnosti budovy s barevnou stupnicí a dokumentace stavby', 'image_penb_caption': 'PENB přehledně zachytí energetickou náročnost budovy. Ilustrační náhled dokumentace.', 'image_survey_alt': 'Pracovní stůl s půdorysem stavby, laserovým dálkoměrem a podklady pro zaměření', 'image_survey_caption': 'Od zaměření ke zjednodušené dokumentaci skutečného stavu. Ilustrační obrázek vytvořený pomocí AI.'}
         previous_copy = {
@@ -178,7 +182,7 @@ def quote(p, data):
     building=data.get('building');purpose=data.get('purpose');size=str(data.get('size',''))
     valid_sizes = ('0', '1', '2', '3', 'custom')
     if building == 'house':
-        valid_sizes += HOUSE_AREA_SIZES
+        valid_sizes = ('0', '1', '2') + HOUSE_AREA_SIZES
     if building not in ('house','apartment','other') or purpose not in ('new','sale','renovation','public') or size not in valid_sizes:
         raise Invalid('Neplatná kategorie nebo rozsah stavby.')
     for k in ('survey','express','passport'):
@@ -187,7 +191,7 @@ def quote(p, data):
     if data.get('region') not in p['regions']:raise Invalid('Vyberte platný kraj.')
     if size in HOUSE_AREA_SIZES:
         size = str(HOUSE_AREA_SIZES.index(size))
-    base=None if purpose=='public' else p['other'][purpose] if building=='other' else None if size=='custom' else p[building][purpose][int(size)]
+    base=None if size=='custom' else p[building][purpose][int(size)]
     travel=p['regions'][data['region']] if data['survey'] else 0
     fee=p['expressFee'] if data['express'] else 0
     printed = data.get('printDelivery', False)
@@ -227,8 +231,8 @@ def validate_content(data, original):
         elif a is not None and (type(a)!=int or not 0<=a<=10000000):raise Invalid('Ceny musí být celé nezáporné částky, případně na dotaz.')
     numbers(data['pricing'],original['pricing'])
     p=data['pricing']
-    if p['expressFee'] is None or p['travelOnRequestFrom'] is None:raise Invalid('Příplatek a minimum vyžadují částku.')
-    if any(x is None for b in ('house','apartment') for arr in p[b].values() for x in arr):raise Invalid('Základní ceny PENB vyžadují částku.')
+    if p['expressFee'] is None:raise Invalid('Příplatek a minimum vyžadují částku.')
+    if any(x is None for b in ('house','apartment','other') for arr in p[b].values() for x in arr):raise Invalid('Základní ceny PENB vyžadují částku.')
 
 def smtp_ready():
     return all(os.environ.get(k) for k in ('SMTP_HOST','SMTP_PORT','SMTP_USER','SMTP_PASSWORD','SMTP_FROM')) and os.environ.get('SMTP_MODE','starttls') in ('starttls','ssl')
@@ -246,7 +250,7 @@ def send_mail(payload, attachments, result, site):
             sizes_key = 'ui_house_sizes' if payload['building'] == 'house' else 'ui_apartment_sizes'
             size_label = site['ui'][sizes_key].split('|')[int(size)]
         lines += ['Rozsah: ' + (size_label or 'Individuální nabídka')]
-        if result['travel'] is None:lines+=['Zaměření na dotaz, od '+str(site['pricing']['travelOnRequestFrom'])+' Kč; konečný součet není potvrzen.']
+        if result['travel'] is None:lines+=['Cena zaměření bude potvrzena individuálně.']
         lines+=['PENB do '+('5' if payload['express'] else '10')+' pracovních dnů od potvrzení zakázky a kompletních podkladů.','Pasport samostatně na dotaz, do 30 dnů od zaměření.','Platba na fakturu se splatností 14 dnů od vystavení; okamžik vystavení se potvrdí při objednávce.']
     msg.set_content('\n'.join(lines))
     encoded=crm_bridge.envelope(payload,result,attachments)
@@ -456,9 +460,10 @@ class Handler(BaseHTTPRequestHandler):
                 if payload.get('pricing')!=site['pricing'] or payload.get('quoted')!=result:
                     return self.json(409,{'error':'Ceník nebo kalkulace se změnily. Zkontrolujte novou cenu a odešlete znovu.','pricing':site['pricing']})
             fingerprint=hashlib.sha256(json.dumps(payload,sort_keys=True).encode()+b''.join(hashlib.sha256(f[2]).digest()+f[0].encode() for f in files)).hexdigest()
-            if kind == 'penb' and payload.get('size') in HOUSE_AREA_SIZES:
-                area_index = HOUSE_AREA_SIZES.index(payload['size'])
-                payload['sizeLabel'] = site['ui']['ui_house_area_sizes'].split('|')[area_index]
+            if kind == 'penb':
+                size = str(payload['size']).removeprefix('area-')
+                labels = 'ui_house_area_sizes' if payload['building'] == 'house' else 'ui_apartment_sizes'
+                payload['sizeLabel'] = site['ui'][labels].split('|')[-1 if size == 'custom' else int(size)]
             with LOCK, db() as c:
                 c.execute('DELETE FROM requests WHERE created<? AND id NOT IN (SELECT id FROM crm_pending)',(int(time.time())-7*86400,))
                 row=c.execute('SELECT fingerprint,state FROM requests WHERE id=?',(request_id,)).fetchone()

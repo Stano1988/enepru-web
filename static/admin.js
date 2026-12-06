@@ -2,7 +2,7 @@
  const $=s=>document.querySelector(s);let tab='texts',dirty=false;
  const r=await fetch('/api/admin/content');if(!r.ok){location.href='/admin';return;}
  const state=await r.json(),data=state.content;
- const names={name:'Jméno',address:'Sídlo',ico:'IČO',authorization:'Číslo oprávnění',phone:'Telefon',email:'E-mail',house:'Rodinný dům',apartment:'Bytový dům',other:'Jiná stavba',new:'Novostavba',sale:'Prodej / pronájem',renovation:'Rekonstrukce',regions:'Zaměření – kraje',expressFee:'Expresní příplatek',travelOnRequestFrom:'Minimum zaměření na dotaz',title:'Titulek',description:'Popis pro vyhledávače',uvod:'Úvod',penb:'PENB',pasporty:'Pasporty',dotazy:'Časté dotazy',kontakty:'Kontakty',gdpr:'Zásady zpracování osobních údajů',podminky:'Obchodní podmínky',cookies:'Informace o cookies'};
+ const names={name:'Jméno',address:'Sídlo',ico:'IČO',authorization:'Číslo oprávnění',phone:'Telefon',email:'E-mail',house:'Rodinný dům',apartment:'Bytový dům',other:'Jiná stavba',new:'Novostavba',public:'Budova užívaná orgánem veřejné moci',sale:'Prodej / pronájem',renovation:'Rekonstrukce',regions:'Zaměření – kraje',expressFee:'Expresní příplatek',travelOnRequestFrom:'Minimum zaměření na dotaz',title:'Titulek',description:'Popis pro vyhledávače',uvod:'Úvod',penb:'PENB',pasporty:'Pasporty',dotazy:'Časté dotazy',kontakty:'Kontakty',gdpr:'Zásady zpracování osobních údajů',podminky:'Obchodní podmínky',cookies:'Informace o cookies'};
  function field(parent,key,value,path){
   const label=document.createElement('label'),caption=document.createElement('span');const priceRanges = path[0] === 'house' ? data.ui.ui_house_area_sizes.split('|') : data.ui.ui_apartment_sizes.split('|');
   const band = tab === 'pricing' && Array.isArray(parent)

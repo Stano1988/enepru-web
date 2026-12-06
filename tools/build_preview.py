@@ -4,7 +4,6 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import app
 site=json.loads((app.ROOT/'content.default.json').read_text());s=app.render('uvod',site,1)
-s=s.replace('<p>' + site['texts']['pricing_intro'] + '</p>', '<p>' + site['texts']['pricing_intro'] + '</p><p class="preview-tariff-note">Pracovní ceník. Pásma a sazby se ještě porovnají s příručním ceníkem ENEPRU.</p>', 1)
 s=re.sub(r'<link rel="canonical"[^>]+>','',s)
 s=re.sub(r'<link rel="stylesheet" href="/static/([^"]+)">',lambda m:'<style>'+app.ROOT.joinpath('static',m[1]).read_text()+'</style>',s)
 s=re.sub(r'src="/static/([^"/]+\.webp)"',lambda m:'src="data:image/webp;base64,'+base64.b64encode(app.ROOT.joinpath('static',m[1]).read_bytes()).decode()+'"',s)

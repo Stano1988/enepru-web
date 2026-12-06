@@ -9,22 +9,22 @@ import app
 class Prices(unittest.TestCase):
  def setUp(self):self.site=json.loads((app.ROOT/'content.default.json').read_text());self.p=self.site['pricing']
  def data(self,**kwargs):return dict(building='house',purpose='sale',size='0',survey=False,region='Vysočina',passport=False,express=False,**kwargs)
- def test_all_24_base_prices(self):
+ def test_all_base_prices(self):
   count=0
-  for building in ('house','apartment'):
-   for purpose in ('new','sale','renovation'):
+  for building in ('house','apartment','other'):
+   for purpose in ('new','sale','renovation','public'):
     for i,expected in enumerate(self.p[building][purpose]):
      d=self.data();d.update(building=building,purpose=purpose,size=str(i));self.assertEqual(app.quote(self.p,d)['total'],expected);count+=1
-  self.assertEqual(count,24)
+  self.assertEqual(count,44)
  def test_all_regions_and_express(self):
   for region,travel in self.p['regions'].items():
    for express in (False,True):
     d=self.data();d.update(region=region,survey=True,express=express)
-    q=app.quote(self.p,d);self.assertEqual(q['travel'],travel);self.assertEqual(q['expressFee'],3000 if express else 0);self.assertEqual(q['total'],None if travel is None else 4900+travel+(3000 if express else 0))
+    q=app.quote(self.p,d);self.assertEqual(q['travel'],travel);self.assertEqual(q['expressFee'],3000 if express else 0);self.assertEqual(q['total'],None if travel is None else 5490+travel+(3000 if express else 0))
  def test_custom_and_other(self):
-  for b in ('house','apartment','other'):
+  for b in ('apartment','other'):
    d=self.data();d.update(building=b,size='custom');self.assertIsNone(app.quote(self.p,d)['total'])
-  d=self.data();d['building']='other';self.p['other']['sale']=10000;self.assertEqual(app.quote(self.p,d)['total'],10000)
+  d=self.data();d['building']='other';self.p['other']['sale'][0]=10000;self.assertEqual(app.quote(self.p,d)['total'],10000)
  def test_house_area_bands(self):
   for purpose, rates in self.p['house'].items():
    for size, price in zip(app.HOUSE_AREA_SIZES, rates[:3]):
@@ -131,9 +131,9 @@ class HTTP(unittest.TestCase):
    self.assertEqual(self.submit(p)[0],200)
    mail=smtp.return_value.send_message.call_args.args[0]
    self.assertTrue(mail['X-CRM-Mail-Signature'])
-   self.assertIn('Rozsah: Nad 150 do 200 m²', mail.get_body(preferencelist=('plain',)).get_content())
+   self.assertIn('Rozsah: Nad 250 m²', mail.get_body(preferencelist=('plain',)).get_content())
    inquiry = next(a for a in mail.iter_attachments() if a.get_filename() == app.crm_bridge.FILENAME)
-   self.assertIn('Rozsah: Nad 150 do 200 m²', json.loads(inquiry.get_payload(decode=True))['description'])
+   self.assertIn('Rozsah: Nad 250 m²', json.loads(inquiry.get_payload(decode=True))['description'])
    with app.db() as c:self.assertFalse(c.execute('SELECT 1 FROM crm_pending WHERE id=?',(p['requestId'],)).fetchone())
  def login(self):
   salt='ab'*16
