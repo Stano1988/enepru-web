@@ -182,7 +182,6 @@ try {
   $('print-extra').addEventListener('input', () => update());
 
   form.addEventListener('change', () => update());
-  $('passport-link').addEventListener('click', () => {$('passport').checked = true; update();});
   document.addEventListener('pricing-update', () => {
     Object.assign(pricing, window.SITE.pricing);
     for (const option of $('region').options) option.textContent = option.value + ' · ' + regionPrice(option.value);

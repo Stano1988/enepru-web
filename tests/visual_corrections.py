@@ -35,10 +35,9 @@ with tempfile.TemporaryDirectory() as temp:
         for width in (360, 1440, 1920):
             page.set_viewport_size({'width': width, 'height': 900})
             page.goto(origin + '/')
-            expect(page.get_by_role('heading', name='Energetický štítek PENB a pasport stavby', level=1)).to_be_visible()
+            expect(page.get_by_role('heading', name='Energetický štítek PENB a pasporty staveb', level=1)).to_be_visible()
             apartment = page.locator('.building-scene .service').nth(1)
-            apartment.click()
-            expect(apartment).to_have_attribute('aria-pressed', 'true')
+            expect(apartment).to_have_attribute('href', '/cenik#typ-bytovy')
             assert page.locator('#scene canvas').nth(1).evaluate('(canvas) => canvas.width > 0')
             page.locator('a[href="/cenik#typ-bytovy"]').click()
             expect(page.locator('#price')).to_have_text('7 800 Kč')
@@ -46,13 +45,11 @@ with tempfile.TemporaryDirectory() as temp:
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
         page.goto(origin + '/pasporty')
-        page.locator('#passport-link').click()
-        expect(page).to_have_url(origin + '/cenik#quote-form')
-        expect(page.locator('#passport')).to_be_checked()
+        expect(page.locator('#passport-form')).to_be_visible()
 
         page.goto(origin + '/nahled.html')
         page.locator('.home-hero').get_by_role('link', name='Zjistit cenu PENB').click()
-        expect(page.locator('#quote-form')).to_be_focused()
+        expect(page.locator('#cenik')).to_be_visible()
         page.locator('#size').select_option('area-3')
         page.locator('#print-delivery').check()
         page.locator('#print-extra').fill('2')

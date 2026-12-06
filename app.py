@@ -51,6 +51,26 @@ def initialize():
             saved['ui']['ui_house_area_sizes'] += '|Individuální posouzení rozsahu'
             changed = True
         prior_captions={'image_penb_alt': 'Ilustrační průkaz energetické náročnosti budovy s barevnou stupnicí a dokumentace stavby', 'image_penb_caption': 'PENB přehledně zachytí energetickou náročnost budovy. Ilustrační náhled dokumentace.', 'image_survey_alt': 'Pracovní stůl s půdorysem stavby, laserovým dálkoměrem a podklady pro zaměření', 'image_survey_caption': 'Od zaměření ke zjednodušené dokumentaci skutečného stavu. Ilustrační obrázek vytvořený pomocí AI.'}
+        previous_copy = {
+            'home_document_caption': 'Ilustrační ukázka průkazu PENB',
+            'image_contact_caption': 'Pro první domluvu stačí popsat nemovitost a poslat dostupné podklady. Ilustrační obrázek vytvořený pomocí AI.',
+            'image_penb_alt': 'Dvě ilustrační strany PENB s energetickou stupnicí a vzorovým razítkem energetického specialisty, oprávnění 2321',
+            'image_penb_caption': 'Ukázka přední a zadní strany průkazu energetické náročnosti budovy.',
+            'image_survey_caption': 'Zaměření stávajícího domu jako podklad pro pasport. Ilustrační obrázek vytvořený pomocí AI.',
+            'partner_copy': 'Hledáte partnera pro externí zpracování PENB a pasportů staveb? Při pravidelné spolupráci nabízím zvýhodněné ceny a předem dohodnuté termíny. Napište mi, jaké zakázky řešíte, a domluvíme podmínky spolupráce.',
+            'text_0015': 'Energetický štítek PENB a pasport stavby',
+            'text_0017': 'Hledáte energetický štítek levně? Spočítejte si cenu podle typu a plochy domu. Průkaz zpracuji pro prodej, pronájem i stavební řízení.',
+            'text_0213': 'Průkaz hodnotí energetickou náročnost budovy při standardizovaném užívání.',
+            'text_0217': 'V kalkulaci vyberte pásmo podle celkové podlahové plochy domu. Pokud plochu neznáte, napište mi a pomohu vám ji určit z podkladů.',
+            'text_0225': 'Povinnost se týká zejména výstavby nových budov, větších změn dokončených budov a prodeje či pronájmu budovy nebo její ucelené části. Zajišťuje jej podle situace stavebník, vlastník budovy nebo společenství vlastníků jednotek. Zákon stanovuje také výjimky.',
+            'text_0227': 'U novostavby je PENB součástí doložení energetických požadavků na budovu. Zpracovává se podle projektové dokumentace. Pošlete nám situační plán, technickou zprávu, půdorysy, řezy, pohledy a popis vytápění, ohřevu vody i dalších technologií.',
+            'text_0244': 'Za jak dlouho bude hotový pasport stavby?',
+            'text_0245': 'Pasport standardně zpracujeme do 30 dnů od zaměření. Konkrétní termín potvrdíme při domluvě zakázky podle rozsahu stavby. Pokud potřebujete také PENB, můžeme obě služby koordinovat.',
+        }
+        for key,old_copy in previous_copy.items():
+            if saved['texts'].get(key) == old_copy:
+                saved['texts'][key] = defaults['texts'][key]
+                changed = True
         for key,old_copy in prior_captions.items():
             if saved['texts'].get(key)==old_copy and defaults['texts'][key]!=old_copy:
                 saved['texts'][key]=defaults['texts'][key];changed=True

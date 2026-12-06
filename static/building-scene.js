@@ -1,10 +1,10 @@
 (() => {
 
 const palette = {
-  glass:'#536d6e', lightGlass:'#819493', darkGlass:'#405758',
+  glass:'#416477', lightGlass:'#83acba', darkGlass:'#284f65',
   limestone:'#e3dbbf', sand:'#c9b797', warmWhite:'#efebd8',
   darkRoof:'#43514c', roof:'#617068', windowFrame:'#45534b',
-  lawn:'#9eaa85', lawnDark:'#879975', pavement:'#cbd0c0',
+  lawn:'#88ad60', lawnDark:'#6d9148', pavement:'#d0d5cd',
 };
 const colors = ['#438152','#70a05b','#a5b958','#d8c65c','#dcaa65','#cf8c5c','#b96859'];
 const models = Array.from(document.querySelectorAll('#scene .model'));
@@ -13,7 +13,7 @@ const scene = document.querySelector('#scene');
 const motion = document.querySelector('#motion');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const compact = matchMedia("(max-width: 700px)");
-let playing = false;
+let playing = !reducedMotion.matches;
 let active = 0;
 let carousel;
 
@@ -38,26 +38,21 @@ for (const tag of document.querySelectorAll('#scene .tag')) {
 function select(index, reveal) {
   active = index;
   models.forEach((element, position) => element.classList.toggle('current', position === index));
-  tabs.forEach((tab, position) => tab.setAttribute('aria-pressed', String(position === index)));
+  tabs.forEach((tab, position) => tab.classList.toggle('is-current', position === index));
   if (reveal && scene.scrollWidth > scene.clientWidth) {
     const model = models[index];
-    scene.scrollTo({left: model.offsetLeft - (scene.clientWidth - model.offsetWidth) / 2, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
+    scene.scrollTo({left: model.offsetLeft, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
   }
 }
 
 function updateMotion() {
   motion.textContent = playing ? 'Pozastavit pohyb' : 'Přehrát animaci';
   clearInterval(carousel);
-  if (playing) {
+  if (playing && !document.getElementById('uvod').hidden && !document.hidden) {
     carousel = setInterval(() => select((active + 1) % models.length, compact.matches), 4200);
   }
 }
 
-tabs.forEach((tab, index) => tab.addEventListener('click', () => {
-  playing = false;
-  select(index, true);
-  updateMotion();
-}));
 motion.addEventListener('click', () => {
   playing = !playing;
   if (playing) select((active + 1) % models.length, true);
@@ -67,16 +62,35 @@ reducedMotion.addEventListener('change', event => {
   playing = !event.matches;
   updateMotion();
 });
+document.addEventListener('site:routechange', updateMotion);
+document.addEventListener('visibilitychange', updateMotion);
 updateMotion();
+
+const menu = document.querySelector('.menu-toggle');
+const navigation = document.getElementById('primary-navigation');
+menu.hidden = false;
+function setMenu(open) {
+  menu.setAttribute('aria-expanded', String(open));
+}
+menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+navigation.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+document.addEventListener('site:routechange', () => setMenu(false));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    setMenu(false);
+    menu.focus();
+  }
+});
 
 function drawModel(canvas, kind) {
   const ctx = canvas.getContext('2d');
   const box = canvas.getBoundingClientRect();
-  const resolution = Math.min(devicePixelRatio || 1, 2.5);
+  const resolution = Math.min(Math.max(devicePixelRatio || 1, 2), 3);
   canvas.width = Math.round(box.width * resolution);
   canvas.height = Math.round(box.height * resolution);
   if (!canvas.width || !canvas.height) return;
-  ctx.setTransform(canvas.width / 450, 0, 0, canvas.height / 390, 0, 0);
+  const scale = Math.min(canvas.width / 450, canvas.height / 390);
+  ctx.setTransform(scale, 0, 0, scale, (canvas.width - 450 * scale) / 2, (canvas.height - 390 * scale) / 2);
   const p = ([x, y, z]) => [148 + x * .99 - z * .61, 253 + x * .17 - y + z * .31];
 
   function flat(points, color, stroke, weight=1) {
